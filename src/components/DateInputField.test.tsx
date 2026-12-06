@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DateInputField } from './DateInputField';
@@ -142,18 +143,19 @@ describe('DateInputField', () => {
 });
 
 function HarnessWithLabel({
-  value = null,
+  value: initial = null,
   disabled,
 }: {
   value?: Date | null;
   disabled?: boolean;
 }) {
   const parsing = useDateParsing({});
+  const [value, setValue] = useState(initial);
   return (
     <DateInputField
       value={value}
       parsing={parsing}
-      onCommit={() => {}}
+      onCommit={setValue}
       onFocus={() => {}}
       placeholder="dd-mm-yyyy"
       label="Start date"

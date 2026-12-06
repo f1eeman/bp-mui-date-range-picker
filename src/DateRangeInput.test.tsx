@@ -1014,6 +1014,55 @@ describe('DateRangeInput input attributes', () => {
   });
 });
 
+describe('DateRangeInput controlled by a host that keeps its own value', () => {
+  const kept: DateRange = [new Date(2026, 4, 10), new Date(2026, 4, 20)];
+
+  it('shows the start the host kept after the field was cleared', async () => {
+    render(
+      <DateRangeInput
+        value={kept}
+        onChange={() => {}}
+        placeholder={{ start: 'from', end: 'to' }}
+      />,
+    );
+    const from = screen.getByPlaceholderText('from');
+    await userEvent.clear(from);
+    await userEvent.tab();
+    expect(from).toHaveValue('10-05-2026');
+  });
+
+  it('shows the start the host kept after another date was typed', async () => {
+    render(
+      <DateRangeInput
+        value={kept}
+        onChange={() => {}}
+        placeholder={{ start: 'from', end: 'to' }}
+      />,
+    );
+    const from = screen.getByPlaceholderText('from');
+    await userEvent.clear(from);
+    await userEvent.type(from, '12-05-2026');
+    await userEvent.tab();
+    expect(from).toHaveValue('10-05-2026');
+  });
+
+  it('still keeps a refused date on screen for the user to fix', async () => {
+    render(
+      <DateRangeInput
+        value={kept}
+        onChange={() => {}}
+        placeholder={{ start: 'from', end: 'to' }}
+      />,
+    );
+    const from = screen.getByPlaceholderText('from');
+    await userEvent.clear(from);
+    await userEvent.type(from, '25-05-2026');
+    await userEvent.tab();
+    expect(from).toHaveValue('25-05-2026');
+    expect(from).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
 describe('DateRangeInput refusals', () => {
   it('reports text that is not a date', async () => {
     const onRefusalChange = vi.fn();

@@ -500,6 +500,18 @@ It fires when a refusal starts, changes reason, or ends — `reason` is `null`
 once the field holds a date again, whether the user typed one or the host moved
 the boundary. Nothing fires while every date is taken.
 
+### What a controlled field shows
+
+Under `value` the field shows what the host holds, not what was typed. After a
+commit — blur or Enter — it reads `value` back, so a host may turn a date down
+simply by not storing it: a period that must never lose an end can ignore the
+`null` a cleared field sends, and the field shows the kept date again.
+
+Before 5.1.0 the typed text stayed in the field until `value` itself changed. A
+host that passes `value` without updating it from `onChange` — using it as an
+initial value — now sees the field return to that value on blur. Pass it as
+`defaultValue` instead, or store what `onChange` hands over.
+
 ### Field attributes
 
 `inputProps` puts naming and describing attributes on each text field:

@@ -82,6 +82,12 @@ export function DateInputField({
     onRefusalChange?.(reason);
   };
 
+  // Bumped by every commit the field hands over. A controlled host may keep its
+  // value as it was — a period that must not lose an end ignores `null` — and
+  // then `value` does not change, so nothing else would put the kept date back
+  // in place of the text the host turned down.
+  const [handedOver, setHandedOver] = useState(0);
+
   // Tracks focus so an external `value` change does not overwrite text the
   // user is currently typing.
   const focused = useRef(false);
@@ -117,10 +123,11 @@ export function DateInputField({
     if (focused.current) return;
     setText(parsing.format(value));
     refuse(null);
-  }, [value, parsing]);
+  }, [value, parsing, handedOver]);
 
   const handOver = (date: Date | null) => {
     refuse(null);
+    setHandedOver((count) => count + 1);
     onCommit(date);
   };
 
