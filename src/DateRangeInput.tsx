@@ -1,6 +1,12 @@
 import { forwardRef, useCallback, useMemo, useState } from 'react';
 import type { Locale } from 'date-fns';
-import type { Boundary, DateRange, DateRangeInputProps, Shortcut } from './types';
+import type {
+  Boundary,
+  DateRange,
+  DateRangeInputProps,
+  RefusalReason,
+  Shortcut,
+} from './types';
 import { useDateRangeInput } from './hooks/useDateRangeInput';
 import { useDateParsing } from './hooks/useDateParsing';
 import { isWithinBounds, isSingleDay, keepsOrder, swapIfNeeded } from './utils/dateRange';
@@ -44,7 +50,7 @@ export const DateRangeInput = forwardRef<HTMLDivElement, DateRangeInputProps>(
       closeOnSelection = false,
       open: openProp, defaultOpen = false, onOpenChange,
       disabled, readOnly, invalid, placeholder, label, separator = '—',
-      inputProps,
+      inputProps, onRefusalChange,
       classNames, container,
       className, ...rest
     } = props;
@@ -78,10 +84,10 @@ export const DateRangeInput = forwardRef<HTMLDivElement, DateRangeInputProps>(
     // would put the end before its start is refused and the field marks itself
     // invalid, the same way an out-of-bounds date does.
     const validateBoundary = useCallback(
-      (boundary: Boundary, date: Date): boolean => {
-        if (!isWithinBounds(date, minDate, maxDate, timePrecision)) return false;
-        if (disabledDays && dateMatchModifiers(date, disabledDays)) return false;
-        return keepsOrder(boundary, date, state.range);
+      (boundary: Boundary, date: Date): RefusalReason | null => {
+        if (!isWithinBounds(date, minDate, maxDate, timePrecision)) return 'range';
+        if (disabledDays && dateMatchModifiers(date, disabledDays)) return 'range';
+        return keepsOrder(boundary, date, state.range) ? null : 'order';
       },
       [minDate, maxDate, disabledDays, timePrecision, state.range],
     );
@@ -177,6 +183,7 @@ export const DateRangeInput = forwardRef<HTMLDivElement, DateRangeInputProps>(
           readOnly={readOnly}
           invalid={invalid}
           validate={(d) => validateBoundary('start', d)}
+          onRefusalChange={(reason) => onRefusalChange?.('start', reason)}
           attributes={inputProps?.start}
           applyMissingTime={missingTimeFor('start')}
           sideSlot="inputStart"
@@ -196,6 +203,7 @@ export const DateRangeInput = forwardRef<HTMLDivElement, DateRangeInputProps>(
           readOnly={readOnly}
           invalid={invalid}
           validate={(d) => validateBoundary('end', d)}
+          onRefusalChange={(reason) => onRefusalChange?.('end', reason)}
           attributes={inputProps?.end}
           applyMissingTime={missingTimeFor('end')}
           sideSlot="inputEnd"

@@ -15,4 +15,5 @@ export type {
   ClassNames,
   DateRangeInputProps,
   DateInputAttributes,
+  RefusalReason,
 } from './types';

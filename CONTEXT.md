@@ -63,6 +63,15 @@ own dependencies belong inside this layer too, or they are not covered.
 One end of the range, `start` or `end`. Either may be unset independently;
 an unset boundary is `null`, never a sentinel date.
 
+## Refusal
+
+Text a field holds that the package will not commit as a boundary. It has one
+of three reasons: the text is not a date (*format*), the date falls outside the
+bounds the host set (*range*), or it would put the end before the start
+(*order*). A refused field keeps the text and marks itself invalid; the range
+keeps its last committed boundary. The host is told that a refusal exists and
+why, but never receives the refused date.
+
 ## Range
 
 A pair of boundaries. A range with both ends on the same day is a *single-day

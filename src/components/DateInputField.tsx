@@ -6,7 +6,7 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
-import type { ClassNames, DateInputAttributes, Slot } from '../types';
+import type { ClassNames, DateInputAttributes, RefusalReason, Slot } from '../types';
 import type { DateParsing } from '../hooks/useDateParsing';
 import { mergeSlot } from '../utils/mergeClassNames';
 
@@ -31,8 +31,10 @@ export interface DateInputFieldProps {
    * check; either one marks the field.
    */
   invalid?: boolean;
-  /** Optional gate: a parsed date for which this returns false is treated as invalid and not committed. */
-  validate?: (date: Date) => boolean;
+  /** Optional gate: a parsed date it gives a reason for is refused and not committed. */
+  validate?: (date: Date) => RefusalReason | null;
+  /** Told whenever the field starts or stops refusing its text. */
+  onRefusalChange?: (reason: RefusalReason | null) => void;
   /** Naming and describing attributes the host puts on the input. */
   attributes?: DateInputAttributes;
   /**
@@ -64,11 +66,21 @@ function caretAfterDigit(masked: string, digits: number): number {
 export function DateInputField({
   value, parsing, onCommit, onFocus,
   placeholder, label, disabled, readOnly, invalid: invalidProp, validate, applyMissingTime, sideSlot, classNames,
-  attributes,
+  onRefusalChange, attributes,
 }: DateInputFieldProps) {
   const [text, setText] = useState<string>(parsing.format(value));
-  const [unparseable, setUnparseable] = useState(false);
-  const invalid = unparseable || Boolean(invalidProp);
+  const [refusal, setRefusal] = useState<RefusalReason | null>(null);
+  const invalid = refusal !== null || Boolean(invalidProp);
+
+  // What the host was last told, so it hears about a change once rather than
+  // on every commit that leaves the refusal where it was.
+  const reported = useRef<RefusalReason | null>(null);
+  const refuse = (reason: RefusalReason | null) => {
+    setRefusal(reason);
+    if (reported.current === reason) return;
+    reported.current = reason;
+    onRefusalChange?.(reason);
+  };
 
   // Tracks focus so an external `value` change does not overwrite text the
   // user is currently typing.
@@ -104,13 +116,17 @@ export function DateInputField({
   useEffect(() => {
     if (focused.current) return;
     setText(parsing.format(value));
-    setUnparseable(false);
+    refuse(null);
   }, [value, parsing]);
+
+  const handOver = (date: Date | null) => {
+    refuse(null);
+    onCommit(date);
+  };
 
   const commit = () => {
     if (!text.trim()) {
-      setUnparseable(false);
-      onCommit(null);
+      handOver(null);
       return;
     }
     const parsed = parsing.parse(text);
@@ -120,14 +136,11 @@ export function DateInputField({
       // so the gate has to see the date that will actually be committed.
       const date =
         parsed.hasTime || !applyMissingTime ? parsed.date : applyMissingTime(parsed.date);
-      if (validate && !validate(date)) {
-        setUnparseable(true);
-      } else {
-        setUnparseable(false);
-        onCommit(date);
-      }
+      const reason = validate?.(date) ?? null;
+      if (reason) refuse(reason);
+      else handOver(date);
     } else {
-      setUnparseable(true);
+      refuse('format');
     }
   };
 

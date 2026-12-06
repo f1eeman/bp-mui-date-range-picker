@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DateInputField } from './DateInputField';
 import { useDateParsing } from '../hooks/useDateParsing';
+import type { RefusalReason } from '../types';
 
 function Harness({ onCommit }: { onCommit: (d: Date | null) => void }) {
   const parsing = useDateParsing({});
@@ -22,7 +23,7 @@ function HarnessWithValidate({
   validate,
 }: {
   onCommit: (d: Date | null) => void;
-  validate: (d: Date) => boolean;
+  validate: (d: Date) => RefusalReason | null;
 }) {
   const parsing = useDateParsing({});
   return (
@@ -108,7 +109,7 @@ describe('DateInputField', () => {
   it('rejects a date that fails validate and marks the field invalid', async () => {
     const onCommit = vi.fn();
     // Only years 2026 are valid
-    const validate = (d: Date) => d.getFullYear() === 2026;
+    const validate = (d: Date) => (d.getFullYear() === 2026 ? null : 'range');
     render(<HarnessWithValidate onCommit={onCommit} validate={validate} />);
     const input = screen.getByPlaceholderText('start');
     // Type a date outside the allowed year
@@ -120,7 +121,7 @@ describe('DateInputField', () => {
 
   it('commits a date that passes validate', async () => {
     const onCommit = vi.fn();
-    const validate = (d: Date) => d.getFullYear() === 2026;
+    const validate = (d: Date) => (d.getFullYear() === 2026 ? null : 'range');
     render(<HarnessWithValidate onCommit={onCommit} validate={validate} />);
     const input = screen.getByPlaceholderText('start');
     await userEvent.type(input, '20-05-2026');
@@ -304,7 +305,7 @@ function HarnessWithTimeValidate({
       applyMissingTime={applyMissingTime}
       validate={(d) => {
         seen.push(d);
-        return true;
+        return null;
       }}
     />
   );

@@ -1013,3 +1013,97 @@ describe('DateRangeInput input attributes', () => {
     expect(screen.getByLabelText('From')).toHaveAttribute('id', 'from-field');
   });
 });
+
+describe('DateRangeInput refusals', () => {
+  it('reports text that is not a date', async () => {
+    const onRefusalChange = vi.fn();
+    render(
+      <DateRangeInput
+        placeholder={{ start: 'from', end: 'to' }}
+        onRefusalChange={onRefusalChange}
+      />,
+    );
+    await userEvent.type(screen.getByPlaceholderText('from'), '99-99-2026');
+    await userEvent.tab();
+    expect(onRefusalChange).toHaveBeenLastCalledWith('start', 'format');
+  });
+
+  it('reports a date outside the bounds', async () => {
+    const onRefusalChange = vi.fn();
+    render(
+      <DateRangeInput
+        maxDate={new Date(2026, 4, 25)}
+        placeholder={{ start: 'from', end: 'to' }}
+        onRefusalChange={onRefusalChange}
+      />,
+    );
+    await userEvent.type(screen.getByPlaceholderText('to'), '30-05-2026');
+    await userEvent.tab();
+    expect(onRefusalChange).toHaveBeenLastCalledWith('end', 'range');
+  });
+
+  it('reports an end typed before the start', async () => {
+    const onRefusalChange = vi.fn();
+    render(
+      <DateRangeInput
+        defaultValue={[new Date(2026, 4, 10), null]}
+        placeholder={{ start: 'from', end: 'to' }}
+        onRefusalChange={onRefusalChange}
+      />,
+    );
+    await userEvent.type(screen.getByPlaceholderText('to'), '05-05-2026');
+    await userEvent.tab();
+    expect(onRefusalChange).toHaveBeenLastCalledWith('end', 'order');
+  });
+
+  it('withdraws the refusal once the field takes a date', async () => {
+    const onRefusalChange = vi.fn();
+    render(
+      <DateRangeInput
+        placeholder={{ start: 'from', end: 'to' }}
+        onRefusalChange={onRefusalChange}
+      />,
+    );
+    const from = screen.getByPlaceholderText('from');
+    await userEvent.type(from, '99-99-2026');
+    await userEvent.tab();
+    await userEvent.clear(from);
+    await userEvent.type(from, '10-05-2026');
+    await userEvent.tab();
+    expect(onRefusalChange).toHaveBeenLastCalledWith('start', null);
+  });
+
+  it('withdraws the refusal when the host moves the boundary', async () => {
+    const onRefusalChange = vi.fn();
+    const { rerender } = render(
+      <DateRangeInput
+        value={[null, null]}
+        placeholder={{ start: 'from', end: 'to' }}
+        onRefusalChange={onRefusalChange}
+      />,
+    );
+    await userEvent.type(screen.getByPlaceholderText('from'), '99-99-2026');
+    await userEvent.tab();
+    rerender(
+      <DateRangeInput
+        value={[new Date(2026, 4, 10), null]}
+        placeholder={{ start: 'from', end: 'to' }}
+        onRefusalChange={onRefusalChange}
+      />,
+    );
+    expect(onRefusalChange).toHaveBeenLastCalledWith('start', null);
+  });
+
+  it('says nothing while every date is taken', async () => {
+    const onRefusalChange = vi.fn();
+    render(
+      <DateRangeInput
+        placeholder={{ start: 'from', end: 'to' }}
+        onRefusalChange={onRefusalChange}
+      />,
+    );
+    await userEvent.type(screen.getByPlaceholderText('from'), '10-05-2026');
+    await userEvent.tab();
+    expect(onRefusalChange).not.toHaveBeenCalled();
+  });
+});

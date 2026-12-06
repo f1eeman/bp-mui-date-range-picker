@@ -467,6 +467,39 @@ just typed into the *other* field, which read as the component losing the input.
 If you relied on the swap, order the range yourself before handing it in — a
 `value` you pass is used as given, and was never swapped even then.
 
+### Refused dates
+
+A field refuses a date for one of three reasons, and tells the host which
+through `onRefusalChange`:
+
+| `reason` | The field holds… |
+| --- | --- |
+| `'format'` | text that is not a date in the pattern — `99-99-2026`, `12-05` |
+| `'range'` | a date outside `minDate` / `maxDate`, or on a `disabledDays` day |
+| `'order'` | a date that would put the end before the start |
+
+A refused date never reaches `onChange`. The range keeps its last committed
+boundary while the field keeps the text, marked invalid, for the user to fix.
+That is the gap the callback closes: without it a filter form has no way to
+know that the date on screen is not the one it holds, and applies the old one.
+
+```tsx
+const [refusals, setRefusals] = useState<Partial<Record<Boundary, RefusalReason>>>({});
+
+<DateRangeInput
+  value={range}
+  onChange={setRange}
+  onRefusalChange={(boundary, reason) =>
+    setRefusals((current) => ({ ...current, [boundary]: reason ?? undefined }))
+  }
+/>
+<button disabled={Boolean(refusals.start || refusals.end)}>Apply</button>
+```
+
+It fires when a refusal starts, changes reason, or ends — `reason` is `null`
+once the field holds a date again, whether the user typed one or the host moved
+the boundary. Nothing fires while every date is taken.
+
 ### Field attributes
 
 `inputProps` puts naming and describing attributes on each text field:
@@ -526,6 +559,7 @@ so `className`, `style`, `id`, `ref`, `data-*` and `aria-*` all land on it.
 | `separator` | `'—'` | node between the fields; `null` removes it |
 | `label` | — | caption per field, floating onto the border on focus |
 | `inputProps` | — | `id`, `name`, `aria-label`, `aria-describedby` per field |
+| `onRefusalChange` | — | told when a field starts or stops refusing its text, and why |
 | `shortcuts` | `false` | `true` for the built-in presets, or your own list |
 | `closeOnSelection` | `false` | close once a complete range is picked |
 | `allowSingleDayRange` | `false` | treat a single day as a complete range |

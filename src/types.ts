@@ -15,6 +15,13 @@ export type TimePrecision = 'minute' | 'second';
 export type Boundary = 'start' | 'end';
 
 /**
+ * Why a field refused the text in it: it is not a date (`format`), the date
+ * falls outside `minDate`/`maxDate` or on a `disabledDays` day (`range`),
+ * or it would put the end before the start (`order`).
+ */
+export type RefusalReason = 'format' | 'range' | 'order';
+
+/**
  * The attributes a host may put on one text field. Only the ones that name and
  * describe it: value, events and the rest stay with the package, which needs
  * them to keep the field working.
@@ -195,6 +202,15 @@ export interface DateRangeInputProps
    * the field both. An `id` given here is also the one a `label` points at.
    */
   inputProps?: { start?: DateInputAttributes; end?: DateInputAttributes };
+  /**
+   * Called when a field starts or stops refusing the text in it. A refused
+   * date never reaches `onChange`: the range keeps its last committed boundary
+   * while the field shows what was typed, marked invalid. Without this a host
+   * cannot tell the two apart — a filter would apply the old date the user can
+   * no longer see. `reason` is `null` once the field holds a date again,
+   * whether typed or set from outside.
+   */
+  onRefusalChange?: (boundary: Boundary, reason: RefusalReason | null) => void;
   /**
    * Node between the two fields. Defaults to an em dash. Anything renderable
    * works — an arrow, an icon, or `null` to drop it.
