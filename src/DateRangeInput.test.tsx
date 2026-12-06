@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -755,6 +755,13 @@ describe('DateRangeInput moving one end of a finished range', () => {
     // A shortcut is a whole range arriving at once, which answers the question
     // the held end was waiting on. Left held, the click after it would have
     // been read as the second half of a move nobody was making any more.
+    // The day clicked after the shortcut has to fall before today, or it reads
+    // as widening the one-day range rather than starting a new one.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 4, 20));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const onChange = vi.fn();
     render(<DateRangeInput {...props} shortcuts onChange={onChange} />);
     await userEvent.click(screen.getByPlaceholderText('from'));
