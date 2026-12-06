@@ -6,7 +6,7 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
-import type { ClassNames, Slot } from '../types';
+import type { ClassNames, DateInputAttributes, Slot } from '../types';
 import type { DateParsing } from '../hooks/useDateParsing';
 import { mergeSlot } from '../utils/mergeClassNames';
 
@@ -33,6 +33,8 @@ export interface DateInputFieldProps {
   invalid?: boolean;
   /** Optional gate: a parsed date for which this returns false is treated as invalid and not committed. */
   validate?: (date: Date) => boolean;
+  /** Naming and describing attributes the host puts on the input. */
+  attributes?: DateInputAttributes;
   /**
    * Supplies the clock for a value the user typed as a bare date, under a
    * `timePrecision` whose pattern has one. Without it, moving the day by hand
@@ -62,6 +64,7 @@ function caretAfterDigit(masked: string, digits: number): number {
 export function DateInputField({
   value, parsing, onCommit, onFocus,
   placeholder, label, disabled, readOnly, invalid: invalidProp, validate, applyMissingTime, sideSlot, classNames,
+  attributes,
 }: DateInputFieldProps) {
   const [text, setText] = useState<string>(parsing.format(value));
   const [unparseable, setUnparseable] = useState(false);
@@ -89,7 +92,8 @@ export function DateInputField({
     caretAfterEdit.current = null;
   }, [text]);
 
-  const inputId = useId();
+  const generatedId = useId();
+  const inputId = attributes?.id ?? generatedId;
   // Floated whenever there is something to caption — focus, or text already in
   // the field. Resting, it stands where the placeholder would, so the two
   // cannot occupy the same spot.
@@ -153,6 +157,7 @@ export function DateInputField({
         </label>
       )}
       <input
+        {...attributes}
         id={inputId}
         ref={inputRef}
         type="text"

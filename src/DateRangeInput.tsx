@@ -44,6 +44,7 @@ export const DateRangeInput = forwardRef<HTMLDivElement, DateRangeInputProps>(
       closeOnSelection = false,
       open: openProp, defaultOpen = false, onOpenChange,
       disabled, readOnly, invalid, placeholder, label, separator = '—',
+      inputProps,
       classNames, container,
       className, ...rest
     } = props;
@@ -176,6 +177,7 @@ export const DateRangeInput = forwardRef<HTMLDivElement, DateRangeInputProps>(
           readOnly={readOnly}
           invalid={invalid}
           validate={(d) => validateBoundary('start', d)}
+          attributes={inputProps?.start}
           applyMissingTime={missingTimeFor('start')}
           sideSlot="inputStart"
           classNames={classNames}
@@ -194,6 +196,7 @@ export const DateRangeInput = forwardRef<HTMLDivElement, DateRangeInputProps>(
           readOnly={readOnly}
           invalid={invalid}
           validate={(d) => validateBoundary('end', d)}
+          attributes={inputProps?.end}
           applyMissingTime={missingTimeFor('end')}
           sideSlot="inputEnd"
           classNames={classNames}

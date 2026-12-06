@@ -467,6 +467,25 @@ just typed into the *other* field, which read as the component losing the input.
 If you relied on the swap, order the range yourself before handing it in — a
 `value` you pass is used as given, and was never swapped even then.
 
+### Field attributes
+
+`inputProps` puts naming and describing attributes on each text field:
+
+```tsx
+<DateRangeInput
+  inputProps={{
+    start: { 'aria-label': 'From', 'aria-describedby': 'period-hint' },
+    end: { 'aria-label': 'To', 'aria-describedby': 'period-hint' },
+  }}
+/>
+```
+
+A field without a `label` has no name otherwise, and an error printed under
+the range cannot be tied to the field it is about. Only `id`, `name`,
+`aria-label` and `aria-describedby` are taken: the value, the events and the
+rest stay with the package, which needs them to keep the field working. An `id`
+given here is also the one a `label` points at.
+
 ### Date order and separator
 
 The fields default to `dd-MM-yyyy` — day first, because a text field is read by
@@ -506,6 +525,7 @@ so `className`, `style`, `id`, `ref`, `data-*` and `aria-*` all land on it.
 | `linkedNavigation` | `true` | one grid stepping together, or independent grids |
 | `separator` | `'—'` | node between the fields; `null` removes it |
 | `label` | — | caption per field, floating onto the border on focus |
+| `inputProps` | — | `id`, `name`, `aria-label`, `aria-describedby` per field |
 | `shortcuts` | `false` | `true` for the built-in presets, or your own list |
 | `closeOnSelection` | `false` | close once a complete range is picked |
 | `allowSingleDayRange` | `false` | treat a single day as a complete range |

@@ -14,4 +14,5 @@ export type {
   Slot,
   ClassNames,
   DateRangeInputProps,
+  DateInputAttributes,
 } from './types';

@@ -985,3 +985,31 @@ describe('DateRangeInput with a time precision', () => {
     });
   });
 });
+
+describe('DateRangeInput input attributes', () => {
+  it('names each field through inputProps when there is no label', () => {
+    render(
+      <DateRangeInput
+        inputProps={{
+          start: { 'aria-label': 'From', 'aria-describedby': 'limit' },
+          end: { 'aria-label': 'To', name: 'to' },
+        }}
+      />,
+    );
+    expect(screen.getByRole('textbox', { name: 'From' })).toHaveAttribute(
+      'aria-describedby',
+      'limit',
+    );
+    expect(screen.getByRole('textbox', { name: 'To' })).toHaveAttribute('name', 'to');
+  });
+
+  it('keeps the label pointing at a field whose id the host chose', () => {
+    render(
+      <DateRangeInput
+        label={{ start: 'From' }}
+        inputProps={{ start: { id: 'from-field' } }}
+      />,
+    );
+    expect(screen.getByLabelText('From')).toHaveAttribute('id', 'from-field');
+  });
+});

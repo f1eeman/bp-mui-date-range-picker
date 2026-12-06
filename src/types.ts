@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, InputHTMLAttributes, ReactNode } from 'react';
 import type { Locale } from 'date-fns';
 import type { Matcher } from 'react-day-picker';
 
@@ -13,6 +13,16 @@ export type TimePrecision = 'minute' | 'second';
 
 /** Which end of the range an interaction targets. */
 export type Boundary = 'start' | 'end';
+
+/**
+ * The attributes a host may put on one text field. Only the ones that name and
+ * describe it: value, events and the rest stay with the package, which needs
+ * them to keep the field working.
+ */
+export type DateInputAttributes = Pick<
+  InputHTMLAttributes<HTMLInputElement>,
+  'id' | 'name' | 'aria-label' | 'aria-describedby'
+>;
 
 /** A named preset shown in the shortcuts panel. Both ends are concrete. */
 export interface Shortcut {
@@ -178,6 +188,13 @@ export interface DateRangeInputProps
    * other.
    */
   label?: { start?: string; end?: string };
+  /**
+   * Attributes for each text field. A field without a `label` has no name a
+   * screen reader can announce, and an error the host prints under the range
+   * has no way to be tied to the field it is about — this is how a host gives
+   * the field both. An `id` given here is also the one a `label` points at.
+   */
+  inputProps?: { start?: DateInputAttributes; end?: DateInputAttributes };
   /**
    * Node between the two fields. Defaults to an em dash. Anything renderable
    * works — an arrow, an icon, or `null` to drop it.
